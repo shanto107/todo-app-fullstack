@@ -113,6 +113,34 @@ export const auth = betterAuth({
         provider: "pg",
     }),
 
+    databaseHooks: {
+        user: {
+            create: {
+                before: (user) => {
+                    if (user.image) {
+                        return Promise.resolve({ data: user });
+                    }
+
+                    const employeeId = user.employeeId;
+
+                    if (
+                        typeof employeeId !== "string" ||
+                        employeeId.length === 0
+                    ) {
+                        return Promise.resolve({ data: user });
+                    }
+
+                    return Promise.resolve({
+                        data: {
+                            ...user,
+                            image: `https://dpdc.org.bd/site/nocs/showPhoto/${encodeURIComponent(employeeId)}`,
+                        },
+                    });
+                },
+            },
+        },
+    },
+
     baseURL: config.auth.url,
     secret: config.auth.secret,
     trustedOrigins: [config.auth.frontendUrl],

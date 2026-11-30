@@ -1,3 +1,5 @@
+process.loadEnvFile();
+
 import { MigrationConfig } from "drizzle-orm/migrator";
 
 import loadEnvVariable from "./utils/helper-functions/load-env-variables.js";
@@ -23,11 +25,25 @@ type EmailConfig = {
     from: string;
 };
 
+type AWSConfig = {
+    region: string;
+    s3Bucket: {
+        profileImage: string;
+    };
+    cloudfront: {
+        profileImage: {
+            distributionId: string;
+            domain: string;
+        };
+    };
+};
+
 type Config = {
     api: APIConfig;
     db: DBConfig;
     auth: AuthConfig;
     email: EmailConfig;
+    aws: AWSConfig;
 };
 
 const config: Config = {
@@ -49,6 +65,20 @@ const config: Config = {
     email: {
         apiKey: loadEnvVariable("RESEND_API_KEY"),
         from: loadEnvVariable("EMAIL_FROM"),
+    },
+    aws: {
+        region: loadEnvVariable("AWS_REGION"),
+        s3Bucket: {
+            profileImage: loadEnvVariable("AWS_S3_PROFILE_IMAGES_BUCKET"),
+        },
+        cloudfront: {
+            profileImage: {
+                domain: loadEnvVariable("AWS_CLOUDFRONT_DOMAIN"),
+                distributionId: loadEnvVariable(
+                    "AWS_CLOUDFRONT_DISTRIBUTION_ID",
+                ),
+            },
+        },
     },
 };
 

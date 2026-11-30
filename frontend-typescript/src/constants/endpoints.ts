@@ -18,6 +18,7 @@ export const ENDPOINTS = {
             profile: {
                 me: `${settingsRootpoint}/profile/me`,
                 designations: `${settingsRootpoint}/profile/designations`,
+                image: `${settingsRootpoint}/profile/me/image`,
             },
         },
     },

@@ -6,12 +6,13 @@ import SettingsNavbar from "@/features/settings/components/layout/settings-navba
 import { Button } from "@/components/ui/button";
 import { House } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useProfile } from "@/features/settings/hooks/profile/use-profile";
 
 export default function SettingsLayout() {
     const { data: session } = authClient.useSession();
+    const { data: profile } = useProfile();
     const user = session?.user;
     const isMobile = useIsMobile();
-    const image = `https://dpdc.org.bd/site/nocs/showPhoto/${user?.employeeId}`;
     return (
         <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
             {isMobile && (
@@ -34,8 +35,9 @@ export default function SettingsLayout() {
                             <span className="text-sm font-semibold">Home</span>
                         </Link>
                     }
+                    variant={"secondary"}
                     size="default"
-                    className="fixed top-8 left-24 z-50 h-10 rounded-xl"
+                    className="fixed top-6 left-24 z-50 h-10 rounded-xl"
                     aria-label="Go to home"
                 />
             )}
@@ -43,7 +45,11 @@ export default function SettingsLayout() {
                 name={user?.name}
                 email={user?.email}
                 employeeId={user?.employeeId}
-                image={image}
+                image={
+                    profile
+                        ? (profile.image ?? "")
+                        : (session?.user.image ?? "")
+                }
             />
 
             <div className="flex flex-col gap-6 md:flex-row md:items-start">

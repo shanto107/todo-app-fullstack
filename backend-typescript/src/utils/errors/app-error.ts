@@ -6,6 +6,7 @@ export const ERROR_CODES = {
     FORBIDDEN: "FORBIDDEN",
     CONFLICT: "CONFLICT",
     INTERNAL_SERVER_ERROR: "INTERNAL_SERVER_ERROR",
+    PAYLOAD_TOO_LARGE: "PAYLOAD_TOO_LARGE",
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -41,5 +42,11 @@ export class ConflictError extends AppError {
 export class UnauthorizedError extends AppError {
     constructor(message: string) {
         super(ERROR_CODES.UNAUTHORIZED, 401, message);
+    }
+}
+
+export class PayloadTooLargeError extends AppError {
+    constructor(message: string) {
+        super(ERROR_CODES.PAYLOAD_TOO_LARGE, 413, message);
     }
 }

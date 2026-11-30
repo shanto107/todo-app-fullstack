@@ -58,6 +58,59 @@ export function createProfileControllers(service: ProfileService) {
         );
     }
 
+    async function uploadProfileImageHandler(
+        req: Request,
+        res: AuthenticatedProfileResponse,
+        next: NextFunction,
+    ) {
+        const userId = res.locals.auth.user.id;
+
+        if (!req.file) {
+            next(new Error("Image file is required"));
+            return;
+        }
+
+        const [profile, error] = await attempt(
+            service.uploadProfileImage(userId, req.file.buffer),
+        );
+
+        if (error) {
+            next(error);
+            return;
+        }
+        sendSuccess(
+            res,
+            200,
+            SUCCESS_CODES.PROFILE_UPDATED,
+            successMessage.updateProfileImage(),
+            profile,
+        );
+    }
+
+    async function resetProfileImageHandler(
+        req: Request,
+        res: AuthenticatedProfileResponse,
+        next: NextFunction,
+    ) {
+        const userId = res.locals.auth.user.id;
+
+        const [profile, error] = await attempt(
+            service.resetProfileImage(userId),
+        );
+
+        if (error) {
+            next(error);
+            return;
+        }
+        sendSuccess(
+            res,
+            200,
+            SUCCESS_CODES.PROFILE_UPDATED,
+            successMessage.resetProfileImage(),
+            profile,
+        );
+    }
+
     async function getDesignationsHandler(
         _req: Request,
         res: Response,
@@ -83,6 +136,8 @@ export function createProfileControllers(service: ProfileService) {
         getProfileHandler,
         updateProfileSettingsHandler,
         getDesignationsHandler,
+        uploadProfileImageHandler,
+        resetProfileImageHandler,
     };
 }
 

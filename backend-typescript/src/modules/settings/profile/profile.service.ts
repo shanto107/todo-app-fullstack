@@ -1,4 +1,10 @@
-import { NotFoundError } from "#src/utils/errors/app-error.js";
+import { fileTypeFromBuffer } from "file-type";
+
+import { BadRequestError, NotFoundError } from "#src/utils/errors/app-error.js";
+import {
+    type ProfileImageContentType,
+    ProfileImageStorage,
+} from "#src/utils/storage/profile-image-storage.js";
 
 import { handleProfileUpdateError } from "./profile.errors.js";
 import {
@@ -8,7 +14,10 @@ import {
 import type { ProfileSettingsRepository } from "./profile.repository.js";
 import type { UpdateProfileBody } from "./profile.types.js";
 
-export function createProfileService(repository: ProfileSettingsRepository) {
+export function createProfileService(
+    repository: ProfileSettingsRepository,
+    imageStorage: ProfileImageStorage,
+) {
     async function getProfile(userId: string) {
         const profile = await repository.getProfile(userId);
 
@@ -49,6 +58,57 @@ export function createProfileService(repository: ProfileSettingsRepository) {
         return getProfile(userId);
     }
 
+    async function uploadProfileImage(userId: string, buffer: Buffer) {
+        const detectedImageFileType = await fileTypeFromBuffer(buffer);
+        const allowedImageFileTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (
+            !detectedImageFileType ||
+            !allowedImageFileTypes.includes(detectedImageFileType.mime)
+        ) {
+            throw new BadRequestError("Invalid image file");
+        }
+
+        const { imageUrl } = await imageStorage.uploadProfileImage(
+            userId,
+            buffer,
+            detectedImageFileType.mime as ProfileImageContentType,
+        );
+
+        const updatedUser = await repository.updateProfileImage(
+            userId,
+            imageUrl,
+        );
+
+        if (!updatedUser.length) {
+            throw new NotFoundError("Profile not found!");
+        }
+
+        return getProfile(userId);
+    }
+
+    async function resetProfileImage(userId: string) {
+        const employeeId = await repository.getEmployeeId(userId);
+        if (!employeeId) {
+            throw new NotFoundError("Profile not found!");
+        }
+
+        const defaultImageUrl =
+            `https://dpdc.org.bd/site/nocs/showPhoto/` +
+            encodeURIComponent(employeeId);
+
+        const updatedUser = await repository.updateProfileImage(
+            userId,
+            defaultImageUrl,
+        );
+
+        if (!updatedUser.length) {
+            throw new NotFoundError("Profile not found!");
+        }
+
+        return getProfile(userId);
+    }
+
     async function getDesignations() {
         return repository.getDesignations();
     }
@@ -57,6 +117,8 @@ export function createProfileService(repository: ProfileSettingsRepository) {
         getProfile,
         updateProfileSettings,
         getDesignations,
+        uploadProfileImage,
+        resetProfileImage,
     };
 }
 

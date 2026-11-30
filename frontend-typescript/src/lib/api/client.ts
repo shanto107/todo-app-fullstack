@@ -14,14 +14,22 @@ export async function apiFetch<T>(
 ): Promise<T> {
     let response: Response;
     const API_URL = BASE_API_URL + endpoint;
+
+    const isFormData = options?.body instanceof FormData;
+    const headers = new Headers(options?.headers);
+
+    if (isFormData) {
+        headers.delete("Content-Type");
+    } else if (!headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
     const fetchOptions: RequestInit = {
         ...options,
         credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            ...options?.headers,
-        },
+        headers,
     };
+    
     try {
         response = await fetch(API_URL, fetchOptions);
     } catch (error) {

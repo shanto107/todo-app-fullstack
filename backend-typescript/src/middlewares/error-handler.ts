@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { ZodError } from "zod";
 
 import { AppError, ERROR_CODES } from "#src/utils/errors/app-error.js";
@@ -34,7 +35,35 @@ export function errorHandler(
         return;
     }
 
+    if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+            sendError(
+                res,
+                413,
+                ERROR_CODES.PAYLOAD_TOO_LARGE,
+                "Profile image must not exceed 5 MB.",
+                null,
+            );
+            return;
+        }
+
+        sendError(
+            res,
+            400,
+            ERROR_CODES.BAD_REQUEST,
+            "Invalid file upload.",
+            null,
+        );
+        return;
+    }
+
     // Internal Server Error Handling
     console.error(err);
-    sendError(res, 500, "INTERNAL_SERVER_ERROR", "Something went wrong!", null);
+    sendError(
+        res,
+        500,
+        "INTERNAL_SERVER_ERROR",
+        err.message ?? "Something went wrong!",
+        null,
+    );
 }

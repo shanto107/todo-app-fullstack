@@ -8,6 +8,7 @@ import type { Profile } from "../../types/profile.types";
 import { Button } from "@/components/ui/button";
 import { ProfileFieldDisplay } from "./profile-field-display";
 import { formatDateOfBirth } from "@/lib/helpers/format-date/format-date-input";
+import UploadImageCard from "./upload-image-card";
 
 type ProfileFormProps = {
     profile: Profile;
@@ -58,6 +59,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             }}
             className="space-y-4"
         >
+            <UploadImageCard name={profile.name} image={profile.image} />
             {/* Personal information */}
             <section className="bg-accent-foreground dark:bg-card space-y-5 rounded-sm p-6">
                 <h3 className="text-accent dark:text-chart-2 font-semibold">

@@ -56,10 +56,31 @@ export function createProfileSettingsRepository(db: DB) {
             .orderBy(asc(designations.name));
     }
 
+    async function getEmployeeId(userId: string) {
+        const result = await db.query.user.findFirst({
+            where: eq(user.id, userId),
+            columns: {
+                employeeId: true,
+            },
+        });
+
+        return result?.employeeId;
+    }
+
+    async function updateProfileImage(userId: string, image: string) {
+        return db
+            .update(user)
+            .set({ image })
+            .where(eq(user.id, userId))
+            .returning({ id: user.id });
+    }
+
     return {
         getProfile,
         updateProfileSettings,
         getDesignations,
+        getEmployeeId,
+        updateProfileImage,
     };
 }
 

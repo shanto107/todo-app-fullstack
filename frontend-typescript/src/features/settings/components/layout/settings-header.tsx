@@ -1,9 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "../../helpers/name";
-import { House, IdCard, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { IdCard, Mail } from "lucide-react";
+// import ProfileImageControl from "../profile/profile-image-control";
 
 type SettingsHeaderProps = {
     name?: string | null;
@@ -18,7 +16,6 @@ export default function SettingsHeader({
     image,
     employeeId,
 }: SettingsHeaderProps) {
-    const isMobile = useIsMobile();
     return (
         <header className="border-accent/50 relative overflow-hidden rounded-lg border-2">
             {/* Decorative background */}
@@ -33,7 +30,10 @@ export default function SettingsHeader({
                     <AvatarFallback className="text-foreground/60 bg-background/50 dark:bg-background/50 font-serif text-2xl font-semibold">
                         {getInitials(name)}
                     </AvatarFallback>
+                    {/* <ProfileImageControl name={name} image={image} /> */}
                 </Avatar>
+
+                {/* <ProfileImageControl name={name} image={image} /> */}
 
                 <div className="min-w-0 space-y-1">
                     <h1 className="text-xl font-semibold tracking-tight">

@@ -23,3 +23,20 @@ export function updateProfileSettings(payload: UpdateProfilePayload) {
 export function getDesignations() {
     return apiFetch<Designation[]>(ENDPOINTS.api.settings.profile.designations);
 }
+
+export function uploadProfileImage(file: File) {
+    const formData = new FormData();
+
+    formData.append("image", file);
+
+    return apiFetch<Profile>(`${ENDPOINTS.api.settings.profile.image}`, {
+        method: "POST",
+        body: formData,
+    });
+}
+
+export function resetProfileImage() {
+    return apiFetch<Profile>(`${ENDPOINTS.api.settings.profile.image}`, {
+        method: "DELETE",
+    });
+}

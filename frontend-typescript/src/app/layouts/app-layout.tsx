@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import AddTaskDialog from "@/features/tasks/components/add-task-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { authClient } from "@/services/auth-client";
+import { useProfile } from "@/features/settings/hooks/profile/use-profile";
 
 export default function AppLayout() {
     const cookie = document.cookie
@@ -18,14 +19,21 @@ export default function AppLayout() {
     const isMobile = useIsMobile();
 
     const { data: session } = authClient.useSession();
-    const avatarURL = `https://dpdc.org.bd/site/nocs/showPhoto/${session?.user?.employeeId}`;
+    const { data: profile } = useProfile();
 
     return (
         <TooltipProvider>
             <SidebarProvider defaultOpen={defaultOpen}>
                 <AppSidebar />
                 <SidebarInset className="p-4">
-                    <Navbar name={session?.user.name ?? "Guest"} avatarURL={avatarURL} />
+                    <Navbar
+                        name={session?.user.name ?? "Guest"}
+                        avatarURL={
+                            profile
+                                ? (profile.image ?? "")
+                                : (session?.user.image ?? "")
+                        }
+                    />
                     <main>
                         <Outlet />
                     </main>

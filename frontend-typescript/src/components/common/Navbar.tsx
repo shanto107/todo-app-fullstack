@@ -32,7 +32,7 @@ export default function Navbar({ avatarURL, name }: UserMenuProps) {
 
     const { toggleSidebar } = useSidebar();
     const { handleLogout, isLoggingOut } = useBetterAuthLogout();
-
+    
     const { theme, setTheme } = useTheme();
     const isDarkMode = theme === "dark";
 
