@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+export const changePasswordSchema = z
+    .object({
+        currentPassword: z.string().min(1, "Current password is required."),
+        newPassword: z.string().min(1, "New password is required."),
+        confirmPassword: z.string().min(1, "Please confirm your new password."),
+    })
+    .superRefine((value, ctx) => {
+        if (value.newPassword === value.currentPassword) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["newPassword"],
+                message:
+                    "New password must be different from your current password.",
+            });
+        }
+
+        if (
+            value.confirmPassword &&
+            value.newPassword !== value.confirmPassword
+        ) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["confirmPassword"],
+                message: "Passwords do not match.",
+            });
+        }
+    });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
