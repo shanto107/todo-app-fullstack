@@ -40,7 +40,7 @@ export default function SettingsNavbar() {
         <aside className="w-full md:w-50 md:shrink-0">
             <nav
                 aria-label="Settings navigation"
-                className="grid grid-cols-2 gap-2 md:flex md:flex-col"
+                className="flex gap-4 md:flex md:flex-col"
             >
                 {settingsNavigation.map((item) => {
                     const Icon = item.icon;
@@ -51,24 +51,31 @@ export default function SettingsNavbar() {
                             to={item.path}
                             className={({ isActive }) =>
                                 cn(
-                                    "flex min-w-0 items-start gap-2 rounded-md border p-3 text-sm md:border-transparent md:px-3 md:py-2.5",
+                                    "flex min-w-0 items-start rounded-md border px-4 py-1.5 text-sm md:gap-2 md:border-transparent md:px-3 md:py-2.5",
                                     isActive
-                                        ? "border-primary/20 bg-accent text-accent-foreground font-medium"
+                                        ? "border-primary/20 bg-accent/80 dark:bg-chart-3 text-accent-foreground gap-2 font-medium"
                                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
                                 )
                             }
                         >
-                            <Icon className="mt-0.5 size-4 shrink-0" />
+                            {({ isActive }) => (
+                                <>
+                                    <Icon className="mt-0.5 size-4 shrink-0" />
 
-                            <span className="min-w-0">
-                                <span className="block leading-5">
-                                    {item.label}
-                                </span>
-
-                                <span className="font-extralight mt-1 block text-xs leading-4 md:hidden">
-                                    {item.description}
-                                </span>
-                            </span>
+                                    <span
+                                        className={cn(
+                                            "grid min-w-0 transition-all duration-200 ease-in-out",
+                                            isActive
+                                                ? "grid-cols-[1fr] opacity-100"
+                                                : "grid-cols-[0fr] opacity-0 md:grid-cols-[1fr] md:opacity-100",
+                                        )}
+                                    >
+                                        <span className="overflow-hidden leading-5 whitespace-nowrap">
+                                            {item.label}
+                                        </span>
+                                    </span>
+                                </>
+                            )}
                         </NavLink>
                     );
                 })}

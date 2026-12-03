@@ -22,6 +22,7 @@ export default function SettingsLayout() {
                             <House className="size-6" />
                         </Link>
                     }
+                    variant={"secondary"}
                     size="icon"
                     className="fixed top-8 right-8 z-50 h-12 w-12 rounded-full shadow-lg"
                     aria-label="Go to home"

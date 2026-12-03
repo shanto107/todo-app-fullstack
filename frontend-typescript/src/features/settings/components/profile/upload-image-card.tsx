@@ -94,7 +94,7 @@ export default function UploadImageCard({
     return (
         <Card className="bg-accent-foreground dark:bg-card w-full rounded-sm p-6">
             <CardHeader className="p-0">
-                <CardTitle className="text-accent dark:text-chart-2 text-[1rem] font-semibold">
+                <CardTitle className="text-accent/80 dark:text-chart-2 text-[1rem] font-semibold">
                     Profile Picture
                 </CardTitle>
             </CardHeader>

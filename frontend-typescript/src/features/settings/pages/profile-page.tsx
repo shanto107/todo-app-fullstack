@@ -23,6 +23,9 @@ export default function ProfilePage() {
 
     return (
         <div className="space-y-8">
+            <div>
+                <h1 className="text-2xl font-semibold">Personal Profile</h1>
+            </div>
             <ProfileForm profile={profile} />
         </div>
     );

@@ -31,6 +31,7 @@ export const user = pgTable("user", {
         .defaultNow()
         .$onUpdate(() => /* @__PURE__ */ new Date())
         .notNull(),
+    passwordUpdatedAt: timestamp("password_updated_at", { withTimezone: true }),
 });
 
 export const session = pgTable(

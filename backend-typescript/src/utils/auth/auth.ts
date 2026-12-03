@@ -1,9 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { createAuthMiddleware } from "better-auth/api";
 import { organization } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 
 import config from "#src/config.js";
 import { db } from "#src/db/index.js";
+import { user } from "#src/db/schema/auth-schema.js";
 
 import {
     sendPasswordResetEmail,
@@ -37,6 +40,11 @@ export const auth = betterAuth({
             },
             homeAddress: {
                 type: "string",
+                required: false,
+                input: false,
+            },
+            passwordUpdatedAt: {
+                type: "date",
                 required: false,
                 input: false,
             },
@@ -112,6 +120,25 @@ export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "pg",
     }),
+
+    hooks: {
+        after: createAuthMiddleware(async (ctx) => {
+            if (
+                ctx.path === "/change-password" ||
+                ctx.path === "/reset-password"
+            ) {
+                const session = ctx.context.session;
+                if (session?.user) {
+                    await db
+                        .update(user)
+                        .set({
+                            passwordUpdatedAt: new Date(),
+                        })
+                        .where(eq(user.id, session.user.id));
+                }
+            }
+        }),
+    },
 
     databaseHooks: {
         user: {

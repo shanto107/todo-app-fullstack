@@ -1,7 +1,18 @@
+import { cn } from "@/lib/utils";
 import { useChangePasswordForm } from "../../hooks/security/use-change-password-form";
+import PasswordStrengthIndicator from "./password-strength-indicator";
 
-export default function ChangePasswordForm() {
-    const form = useChangePasswordForm();
+const formLabelClassName = "font-semibold tracking-wide text-foreground/70";
+const formFieldClassName = "rounded-sm font-semibold tracking-wide";
+
+type ChangePasswordFormProps = {
+    onSuccess?: () => void;
+};
+
+export default function ChangePasswordForm({
+    onSuccess,
+}: ChangePasswordFormProps) {
+    const form = useChangePasswordForm(onSuccess);
 
     return (
         <form.AppForm>
@@ -17,20 +28,24 @@ export default function ChangePasswordForm() {
                     {(field) => (
                         <field.PasswordInput
                             label="Current password"
-
-                            className="rounded-sm text-sm tracking-wide md:text-sm"
-                            labelClassName="text-sm md:text-sm tracking-wide"
+                            className={cn(formFieldClassName)}
+                            labelClassName={cn(formLabelClassName)}
                         />
                     )}
                 </form.AppField>
 
                 <form.AppField name="newPassword">
                     {(field) => (
-                        <field.PasswordInput
-                            label="New password"
-                            className="rounded-sm text-sm tracking-wide md:text-sm"
-                            labelClassName="text-sm md:text-sm tracking-wide"
-                        />
+                        <>
+                            <field.PasswordInput
+                                label="New password"
+                                className={cn(formFieldClassName)}
+                                labelClassName={cn(formLabelClassName)}
+                            />
+                            <PasswordStrengthIndicator
+                                password={field.state.value}
+                            />
+                        </>
                     )}
                 </form.AppField>
 
@@ -38,16 +53,16 @@ export default function ChangePasswordForm() {
                     {(field) => (
                         <field.PasswordInput
                             label="Confirm new password"
-                            className="rounded-sm text-sm tracking-wide md:text-sm"
-                            labelClassName="text-sm md:text-sm tracking-wide"
+                            className={cn(formFieldClassName)}
+                            labelClassName={cn(formLabelClassName)}
                         />
                     )}
                 </form.AppField>
 
                 <form.AppForm>
                     <form.AuthSubmitButton
-                        label="Change Password"
-                        loadingLabel="Changing password"
+                        label="Change Account Password"
+                        loadingLabel="Changing Password"
                         className="bg-accent/80 dark:bg-chart-4 h-9 w-full rounded-md text-sm font-semibold"
                     />
                 </form.AppForm>

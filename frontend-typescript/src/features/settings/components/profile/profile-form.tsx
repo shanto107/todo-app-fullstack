@@ -62,7 +62,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
             <UploadImageCard name={profile.name} image={profile.image} />
             {/* Personal information */}
             <section className="bg-accent-foreground dark:bg-card space-y-5 rounded-sm p-6">
-                <h3 className="text-accent dark:text-chart-2 font-semibold">
+                <h3 className="text-accent/80 dark:text-chart-2 font-semibold">
                     Personal
                 </h3>
 
@@ -194,7 +194,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
 
             {/* Contact information */}
             <section className="bg-accent-foreground dark:bg-card space-y-5 rounded-sm p-6">
-                <h3 className="text-accent dark:text-chart-2 font-semibold">
+                <h3 className="text-accent/80 dark:text-chart-2 font-semibold">
                     Contact
                 </h3>
 
