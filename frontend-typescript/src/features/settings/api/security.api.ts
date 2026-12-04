@@ -21,3 +21,37 @@ export async function changePassword({
 
     return data;
 }
+
+export async function getSessions() {
+    const { data, error } = await authClient.listSessions();
+
+    if (error) {
+        throw new Error(error.message ?? "Unable to fetch sessions.");
+    }
+
+    return data;
+}
+
+export async function revokeSession(token: string) {
+    const { error } = await authClient.revokeSession({ token });
+
+    if (error) {
+        throw new Error(error.message ?? "Unable to revoke session.");
+    }
+}
+
+export async function revokeOtherSessions() {
+    const { error } = await authClient.revokeOtherSessions();
+
+    if (error) {
+        throw new Error(error.message ?? "Unable to revoke other sessions.");
+    }
+}
+
+export async function revokeAllSessions() {
+    const { error } = await authClient.revokeSessions();
+
+    if (error) {
+        throw new Error(error.message ?? "Unable to revoke all sessions.");
+    }
+}

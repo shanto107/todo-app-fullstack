@@ -16,7 +16,7 @@ type DBConfig = {
 
 type AuthConfig = {
     url: string;
-    frontendUrl: string;
+    frontendUrls: string[];
     secret: string;
 };
 
@@ -59,7 +59,10 @@ const config: Config = {
     },
     auth: {
         url: loadEnvVariable("BETTER_AUTH_URL"),
-        frontendUrl: loadEnvVariable("FRONTEND_URL"),
+        frontendUrls: loadEnvVariable("FRONTEND_URLS")
+            .split(",")
+            .map((url) => url.trim())
+            .filter(Boolean),
         secret: loadEnvVariable("BETTER_AUTH_SECRET"),
     },
     email: {

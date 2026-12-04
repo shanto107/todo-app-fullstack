@@ -17,7 +17,7 @@ export function createApp(db: DB) {
     // cors policy needs to be updated before deployment
     app.use(
         cors({
-            origin: config.auth.frontendUrl,
+            origin: config.auth.frontendUrls,
             credentials: true,
         }),
     );

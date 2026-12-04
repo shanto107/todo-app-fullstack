@@ -108,6 +108,7 @@ export const auth = betterAuth({
     session: {
         cookieCache: {
             enabled: true,
+            maxAge: 60,
         },
     },
 
@@ -170,7 +171,7 @@ export const auth = betterAuth({
 
     baseURL: config.auth.url,
     secret: config.auth.secret,
-    trustedOrigins: [config.auth.frontendUrl],
+    trustedOrigins: config.auth.frontendUrls,
 });
 
 export type AuthSession = typeof auth.$Infer.Session;

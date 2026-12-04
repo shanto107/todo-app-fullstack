@@ -3,3 +3,8 @@ export const profileQueryKeys = {
     me: () => [...profileQueryKeys.all, "me"] as const,
     designations: () => [...profileQueryKeys.all, "designations"] as const,
 };
+
+export const sessionQueryKeys = {
+    all: ["settings", "security", "sessions"] as const,
+    list: () => [...sessionQueryKeys.all, "list"] as const,
+};

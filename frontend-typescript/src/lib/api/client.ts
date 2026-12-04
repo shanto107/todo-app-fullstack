@@ -2,10 +2,10 @@ import type { ZodSchema } from "zod";
 
 import type { ApiResponse } from "@/types/api";
 
-import { config } from "../config";
+// import { config } from "../config";
 import { ApiError } from "./api-error";
 
-const BASE_API_URL = config.apiURL;
+// const BASE_API_URL = config.apiURL;
 
 export async function apiFetch<T>(
     endpoint: string,
@@ -13,7 +13,9 @@ export async function apiFetch<T>(
     schema?: ZodSchema<T>,
 ): Promise<T> {
     let response: Response;
-    const API_URL = BASE_API_URL + endpoint;
+    const API_URL = endpoint.startsWith("http")
+        ? endpoint
+        : `${window.location.origin}${endpoint}`;
 
     const isFormData = options?.body instanceof FormData;
     const headers = new Headers(options?.headers);
@@ -29,7 +31,7 @@ export async function apiFetch<T>(
         credentials: "include",
         headers,
     };
-    
+
     try {
         response = await fetch(API_URL, fetchOptions);
     } catch (error) {
