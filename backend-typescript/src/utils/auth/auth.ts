@@ -28,6 +28,11 @@ export const auth = betterAuth({
                 required: true,
                 input: true,
             },
+            mobileNumberVerified: {
+                type: "boolean",
+                required: false,
+                input: false,
+            },
             designationId: {
                 type: "string",
                 required: false,

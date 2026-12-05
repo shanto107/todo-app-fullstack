@@ -18,6 +18,7 @@ type AuthConfig = {
     url: string;
     frontendUrls: string[];
     secret: string;
+    phoneOtpSecret: string;
 };
 
 type EmailConfig = {
@@ -64,6 +65,7 @@ const config: Config = {
             .map((url) => url.trim())
             .filter(Boolean),
         secret: loadEnvVariable("BETTER_AUTH_SECRET"),
+        phoneOtpSecret: loadEnvVariable("PHONE_OTP_SECRET"),
     },
     email: {
         apiKey: loadEnvVariable("RESEND_API_KEY"),

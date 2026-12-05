@@ -60,7 +60,7 @@ export default function SessionItem({
 
                                 {session.isCurrent && (
                                     <Badge className="bg-primary/10 dark:bg-chart-3 text-primary dark:text-background/70 rounded-sm">
-                                        Current device
+                                        Current
                                     </Badge>
                                 )}
                             </div>

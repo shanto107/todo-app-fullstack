@@ -24,6 +24,9 @@ export const user = pgTable("user", {
     designationId: uuid("designation_id").references(() => designations.id, {
         onDelete: "restrict",
     }),
+    mobileNumberVerified: boolean("mobile_number_verified")
+        .default(false)
+        .notNull(),
     dateOfBirth: date("date_of_birth", { mode: "date" }),
     homeAddress: text("home_address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
