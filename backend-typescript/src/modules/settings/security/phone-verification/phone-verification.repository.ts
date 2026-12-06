@@ -4,6 +4,7 @@ import type { DB } from "#src/db/index.js";
 import { user } from "#src/db/schema/auth-schema.js";
 import { phoneVerification } from "#src/db/schema/phone-verification.js";
 
+import { PHONE_VERIFICATION_CONFIG } from "./phone-verification.constants.js";
 import {
     calculateRetryAfter,
     getAccountStatus,
@@ -17,7 +18,7 @@ import type {
 } from "./phone-verification.types.js";
 
 export function createPhoneVerificationRepository(db: DB) {
-    async function getPhoneStatus(userId: string) {
+    async function getPhoneNumberStatus(userId: string) {
         const result = await db.query.user.findFirst({
             where: eq(user.id, userId),
             columns: {
@@ -153,6 +154,7 @@ export function createPhoneVerificationRepository(db: DB) {
 
     async function incrementChallengeAttempts(
         tx: Tx,
+        userId: string,
         challengeId: string,
         attempts: number,
         maxAttempts: number,
@@ -166,9 +168,11 @@ export function createPhoneVerificationRepository(db: DB) {
             })
             .where(
                 and(
+                    eq(phoneVerification.userId, userId),
                     eq(phoneVerification.id, challengeId),
                     isNull(phoneVerification.consumedAt),
                     lt(phoneVerification.attempts, maxAttempts),
+                    gt(phoneVerification.expiresAt, now),
                 ),
             )
             .returning({ id: phoneVerification.id });
@@ -235,6 +239,11 @@ export function createPhoneVerificationRepository(db: DB) {
             if (!account.mobileNumber) {
                 return { status: "no_mobile_number" as const };
             }
+
+            if (account.mobileNumber !== input.mobileNumber) {
+                return { status: "mobile_number_mismatch" as const };
+            }
+
             const accountStatus = getAccountStatus(account);
             if (accountStatus) {
                 return { status: accountStatus };
@@ -340,7 +349,11 @@ export function createPhoneVerificationRepository(db: DB) {
             }
 
             if (challenge.mobileNumber !== account.mobileNumber) {
-                await invalidateChallengeWithChallengeId(tx, challenge.id, input.now);
+                await invalidateChallengeWithChallengeId(
+                    tx,
+                    challenge.id,
+                    input.now,
+                );
                 return { status: "mobile_number_changed" as const };
             }
 
@@ -360,6 +373,7 @@ export function createPhoneVerificationRepository(db: DB) {
                 input.otp,
                 input.secret,
                 challenge.codeHash,
+                PHONE_VERIFICATION_CONFIG.otpLength,
             );
 
             if (!isValid) {
@@ -367,6 +381,7 @@ export function createPhoneVerificationRepository(db: DB) {
 
                 const updated = await incrementChallengeAttempts(
                     tx,
+                    input.userId,
                     challenge.id,
                     attempts,
                     input.maxAttempts,
@@ -437,7 +452,7 @@ export function createPhoneVerificationRepository(db: DB) {
     }
 
     return {
-        getPhoneStatus,
+        getPhoneNumberStatus,
         createChallenge,
         verifyChallenge,
         invalidateChallenge,

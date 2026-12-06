@@ -38,7 +38,12 @@ export function createProfileService(
             repository.getDesignations,
         );
         // transform the date string to Date object in payload
-        const repositoryPayload = buildProfileUpdatePayload(payload);
+        const currentProfile = await getProfile(userId);
+
+        const repositoryPayload = buildProfileUpdatePayload(
+            currentProfile,
+            payload,
+        );
         // update the user
         let updatedUser;
         try {

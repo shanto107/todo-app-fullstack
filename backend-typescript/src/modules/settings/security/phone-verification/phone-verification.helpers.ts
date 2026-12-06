@@ -4,8 +4,8 @@ import { phoneVerification } from "#src/db/schema/phone-verification.js";
 
 import { Account } from "./phone-verification.types.js";
 
-export function generateOtp(): string {
-    return randomInt(0, 1_000_000).toString().padStart(6, "0");
+export function generateOtp(length: 4 | 5 | 6): string {
+    return randomInt(0, Math.pow(10, length)).toString().padStart(length, "0");
 }
 
 export function hashOtp(userId: string, otp: string, secret: string): string {
@@ -19,8 +19,11 @@ export function verifyOtp(
     otp: string,
     secret: string,
     storedHash: string,
+    length: 4 | 5 | 6,
 ): boolean {
-    if (!/^\d{6}$/.test(otp) || !/^[a-f0-9]{64}$/i.test(storedHash)) {
+    const otpPattern = new RegExp(`^\\d{${length}}$`);
+    
+    if (!otpPattern.test(otp) || !/^[a-f0-9]{64}$/i.test(storedHash)) {
         return false;
     }
 

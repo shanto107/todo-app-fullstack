@@ -1,3 +1,5 @@
+import { setTimeout } from "node:timers/promises";
+
 export type SmsInput = {
     to: string;
     message: string;
@@ -13,15 +15,14 @@ type MockSmsProviderOptions = {
 };
 
 export function createMockSmsProvider({
-    delayMs = 500,
+    delayMs = 2000,
     logger = console,
 }: MockSmsProviderOptions = {}): SmsProvider {
     async function sendSms({ to, message }: SmsInput): Promise<void> {
-        await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+        await setTimeout(delayMs);
         logger.info("[MOCK SMS]", { to, message });
     }
     return {
         sendSms,
     };
 }
-

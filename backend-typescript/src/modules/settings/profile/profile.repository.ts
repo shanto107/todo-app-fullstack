@@ -8,7 +8,7 @@ import type { UpdateProfilePayload } from "./profile.types.js";
 
 export function createProfileSettingsRepository(db: DB) {
     async function getProfile(userId: string) {
-        return db.query.user.findFirst({
+        const profile = await db.query.user.findFirst({
             where: eq(user.id, userId),
             columns: {
                 id: true,
@@ -32,6 +32,8 @@ export function createProfileSettingsRepository(db: DB) {
                 },
             },
         });
+
+        return profile ?? null;
     }
 
     async function updateProfileSettings(
