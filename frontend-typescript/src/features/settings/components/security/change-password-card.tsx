@@ -55,8 +55,8 @@ export default function ChangePasswordCard({
                             </h3>
                             {passwordUpdatedAt ? (
                                 <Badge
-                                    variant={"success"}
-                                    className="rounded-sm bg-green-200 text-green-600 dark:bg-green-300 dark:text-green-800"
+                                    variant={"ghost"}
+                                    className="rounded-sm p-0 text-muted-foreground"
                                 >
                                     Updated: {lastChanged}
                                 </Badge>

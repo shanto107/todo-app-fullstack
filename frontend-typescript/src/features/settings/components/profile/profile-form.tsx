@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ProfileFieldDisplay } from "./profile-field-display";
 import { formatDateOfBirth } from "@/lib/helpers/format-date/format-date-input";
 import UploadImageCard from "./upload-image-card";
+import { formatMobileNumber } from "../../helpers/security/format-phone-number";
 
 type ProfileFormProps = {
     profile: Profile;
@@ -229,7 +230,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
                             ) : (
                                 <ProfileFieldDisplay
                                     label="Mobile"
-                                    value={field.state.value}
+                                    value={formatMobileNumber(field.state.value)}
                                     onEdit={() => startEditing("mobileNumber")}
                                 />
                             )

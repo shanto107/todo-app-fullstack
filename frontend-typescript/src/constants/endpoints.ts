@@ -20,6 +20,13 @@ export const ENDPOINTS = {
                 designations: `${settingsRootpoint}/profile/designations`,
                 image: `${settingsRootpoint}/profile/me/image`,
             },
+            security: {
+                phone: {
+                    status: `${settingsRootpoint}/security/phone/status`,
+                    sendOtp: `${settingsRootpoint}/security/phone/send-otp`,
+                    verifyOtp: `${settingsRootpoint}/security/phone/verify-otp`,
+                },
+            },
         },
     },
 } as const;

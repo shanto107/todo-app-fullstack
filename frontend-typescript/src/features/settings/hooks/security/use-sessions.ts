@@ -7,7 +7,7 @@ import {
     revokeOtherSessions,
     revokeSession,
 } from "../../api/security.api";
-import { sessionQueryKeys } from "../preferences/key-factory";
+import { sessionQueryKeys } from "../key-factory";
 
 export function useSessions() {
     return useQuery({

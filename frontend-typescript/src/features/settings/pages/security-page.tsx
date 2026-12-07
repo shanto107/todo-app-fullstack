@@ -5,6 +5,7 @@ import SessionManagementCard from "../components/security/session-management-car
 
 import { useSessions } from "../hooks/security/use-sessions";
 import { Button } from "@/components/ui/button";
+import PhoneVerificationCard from "../components/security/phone-verification-card";
 
 export default function SecurityPage() {
     const { data: currentSession } = authClient.useSession();
@@ -30,6 +31,8 @@ export default function SecurityPage() {
 
             <div className="max-w-2xl space-y-4">
                 <ChangePasswordCard passwordUpdatedAt={passwordUpdatedAt} />
+
+                <PhoneVerificationCard />
 
                 {isError ? (
                     <div className="dark:bg-card bg-accent-foreground flex flex-col items-center justify-center gap-3 rounded-lg border p-5">

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { getProfile } from "../../api/profile.api";
-import { profileQueryKeys } from "../preferences/key-factory";
+import { profileQueryKeys } from "../key-factory";
 
 export function useProfile() {
     return useQuery({

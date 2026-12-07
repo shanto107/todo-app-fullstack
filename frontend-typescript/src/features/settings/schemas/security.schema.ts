@@ -28,4 +28,12 @@ export const changePasswordSchema = z
         }
     });
 
+export const verifyOtpSchema = z.object({
+    otp: z
+        .string()
+        .length(6, "Enter the complete 6-digit verification code.")
+        .regex(/^\d{6}$/, "Verification code must contain only digits."),
+});
+
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;

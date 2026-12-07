@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { resetProfileImage, uploadProfileImage } from "../../api/profile.api";
-import { profileQueryKeys } from "../preferences/key-factory";
+import { profileQueryKeys } from "../key-factory";
 
 export function useUploadProfileImage() {
     const queryClient = useQueryClient();

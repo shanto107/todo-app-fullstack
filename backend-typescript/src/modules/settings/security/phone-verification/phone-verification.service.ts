@@ -22,7 +22,7 @@ export function createPhoneVerificationService(
         const info = await repository.getPhoneNumberStatus(userId);
 
         if (!info) {
-            return { status: "not_found" as const };
+            throw new NotFoundError("Account not found.");
         }
 
         return {
