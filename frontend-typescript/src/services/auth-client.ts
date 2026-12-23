@@ -4,13 +4,23 @@ import {
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
-// import { config } from "@/lib/config";
-import type { auth } from "../../../backend-typescript/src/utils/auth/auth";
-
 export const authClient = createAuthClient({
-    // baseURL: config.betterAuthUrl,
     fetchOptions: {
         credentials: "include",
     },
-    plugins: [inferAdditionalFields<typeof auth>(), twoFactorClient()],
+    plugins: [
+        inferAdditionalFields({
+            user: {
+                employeeId: { type: "string" },
+                mobileNumber: { type: "string" },
+                mobileNumberVerified: { type: "boolean" },
+                designationId: { type: "string" },
+                dateOfBirth: { type: "date" },
+                homeAddress: { type: "string" },
+                passwordUpdatedAt: { type: "date" },
+                twoFactorEnabled: { type: "boolean" },
+            },
+        }),
+        twoFactorClient(),
+    ],
 });

@@ -1,6 +1,6 @@
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createAuthMiddleware } from "better-auth/api";
+import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import {
     organization,
     twoFactor,
@@ -12,10 +12,6 @@ import config from "#src/config.js";
 import { db } from "#src/db/index.js";
 import { user } from "#src/db/schema/auth-schema.js";
 
-// import {
-//     sendPasswordResetEmail,
-//     sendVerificationEmail,
-// } from "../emails/resend.js";
 import { smsProvider } from "../sms/mock-sms-provider.js";
 
 type TwoFactorUser = UserWithTwoFactor &
@@ -59,6 +55,10 @@ export const auth = betterAuth({
             passwordUpdatedAt: {
                 type: "date",
                 required: false,
+                input: false,
+            },
+            twoFactorEnabled: {
+                type: "boolean",
                 input: false,
             },
         },
@@ -115,7 +115,7 @@ export const auth = betterAuth({
         sendVerificationEmail: async ({ user, url }) => {
             const { sendVerificationEmail } =
                 await import("../emails/resend.js");
-    
+
             await sendVerificationEmail({
                 to: user.email,
                 name: user.name,
@@ -165,6 +165,44 @@ export const auth = betterAuth({
     }),
 
     hooks: {
+        before: createAuthMiddleware(async (ctx) => {
+            if (ctx.path !== "/two-factor/enable") {
+                return;
+            }
+
+            const body: unknown = ctx.body;
+
+            if (
+                typeof body !== "object" ||
+                body === null ||
+                !("method" in body) ||
+                body.method !== "otp"
+            ) {
+                return;
+            }
+
+            const session = await getSessionFromCtx(ctx);
+            if (!session) {
+                throw new APIError("UNAUTHORIZED", {
+                    message: "Please sign-in first to enable this feature.",
+                });
+            }
+
+            const [currentUser] = await db
+                .select({
+                    mobileNumberVerified: user.mobileNumberVerified,
+                })
+                .from(user)
+                .where(eq(user.id, session.user.id))
+                .limit(1);
+
+            if (currentUser?.mobileNumberVerified !== true) {
+                throw new APIError("FORBIDDEN", {
+                    message:
+                        "Verify your mobile number before enabling SMS-based two-factor authentication.",
+                });
+            }
+        }),
         after: createAuthMiddleware(async (ctx) => {
             if (
                 ctx.path === "/change-password" ||
