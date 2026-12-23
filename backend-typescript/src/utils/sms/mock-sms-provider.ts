@@ -26,3 +26,5 @@ export function createMockSmsProvider({
         sendSms,
     };
 }
+
+export const smsProvider = createMockSmsProvider();

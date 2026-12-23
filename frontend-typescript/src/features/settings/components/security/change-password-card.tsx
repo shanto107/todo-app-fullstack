@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { KeyRound, Pencil } from "lucide-react";
+import { LockKeyholeIcon, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -43,7 +43,7 @@ export default function ChangePasswordCard({
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-1 dark:gap-3">
                         <div className="dark:bg-muted flex size-14 items-center justify-center rounded-md">
-                            <KeyRound
+                            <LockKeyholeIcon
                                 className="text-muted-foreground size-8"
                                 strokeWidth={1.5}
                             />
@@ -56,7 +56,7 @@ export default function ChangePasswordCard({
                             {passwordUpdatedAt ? (
                                 <Badge
                                     variant={"ghost"}
-                                    className="rounded-sm p-0 text-muted-foreground"
+                                    className="text-muted-foreground rounded-sm p-0"
                                 >
                                     Updated: {lastChanged}
                                 </Badge>

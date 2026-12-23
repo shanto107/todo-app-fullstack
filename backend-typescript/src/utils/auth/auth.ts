@@ -1,17 +1,25 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
-import { organization } from "better-auth/plugins";
+import {
+    organization,
+    twoFactor,
+    type UserWithTwoFactor,
+} from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 
 import config from "#src/config.js";
 import { db } from "#src/db/index.js";
 import { user } from "#src/db/schema/auth-schema.js";
 
-import {
-    sendPasswordResetEmail,
-    sendVerificationEmail,
-} from "../emails/resend.js";
+// import {
+//     sendPasswordResetEmail,
+//     sendVerificationEmail,
+// } from "../emails/resend.js";
+import { smsProvider } from "../sms/mock-sms-provider.js";
+
+type TwoFactorUser = UserWithTwoFactor &
+    Pick<typeof user.$inferSelect, "mobileNumber" | "mobileNumberVerified">;
 
 export const auth = betterAuth({
     appName: "DPDC Ticketing App",
@@ -87,6 +95,9 @@ export const auth = betterAuth({
             return Promise.resolve();
         },
         sendResetPassword: async ({ user, url }) => {
+            const { sendPasswordResetEmail } =
+                await import("../emails/resend.js");
+
             await sendPasswordResetEmail({
                 to: user.email,
                 name: user.name,
@@ -102,6 +113,9 @@ export const auth = betterAuth({
         expiresIn: 60 * 15, // 15 minutes
 
         sendVerificationEmail: async ({ user, url }) => {
+            const { sendVerificationEmail } =
+                await import("../emails/resend.js");
+    
             await sendVerificationEmail({
                 to: user.email,
                 name: user.name,
@@ -120,6 +134,29 @@ export const auth = betterAuth({
     plugins: [
         organization({
             allowUserToCreateOrganization: false,
+        }),
+        twoFactor({
+            issuer: "DPDC Ticketing App",
+            otpOptions: {
+                async sendOTP({ user: twoFactorUser, otp }) {
+                    const authUser = twoFactorUser as TwoFactorUser;
+                    if (
+                        !authUser.mobileNumber ||
+                        authUser.mobileNumberVerified !== true
+                    ) {
+                        throw new Error(
+                            "A verified mobile number is required for two-factor authentication.",
+                        );
+                    }
+
+                    await smsProvider.sendSms({
+                        to: authUser.mobileNumber,
+                        message:
+                            `Your DPDC Ticketing App two factor authentication code is ${otp}. ` +
+                            "Do not share this code with anyone.",
+                    });
+                },
+            },
         }),
     ],
 
