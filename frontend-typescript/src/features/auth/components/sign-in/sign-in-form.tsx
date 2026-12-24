@@ -19,13 +19,20 @@ export default function SignInForm() {
         },
         onSubmit: async ({ value }) => {
             // await new Promise((resolve) => setTimeout(resolve, 2000));
-            const { error } = await authClient.signIn.email(value);
+            const { data, error } = await authClient.signIn.email(value);
             if (error) {
                 toast.error("Sign in failed.", {
                     description: error.message,
                 });
                 return;
             }
+
+            // A 2FA challenge is not a completed sign-in; the client plugin
+            // redirects to the verification route from its success hook.
+            if (data?.twoFactorRedirect) {
+                return;
+            }
+
             await refetch();
             toast.success("Successfully signed in!");
             navigate("/tasks/inbox", { replace: true });

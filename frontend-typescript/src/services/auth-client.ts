@@ -21,6 +21,12 @@ export const authClient = createAuthClient({
                 twoFactorEnabled: { type: "boolean" },
             },
         }),
-        twoFactorClient(),
+        twoFactorClient({
+            onTwoFactorRedirect({ twoFactorMethods }) {
+                if (twoFactorMethods?.includes("otp")) {
+                    window.location.assign("/two-factor");
+                }
+            },
+        }),
     ],
 });

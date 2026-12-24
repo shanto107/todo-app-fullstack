@@ -36,7 +36,11 @@ export default function PhoneVerificationCard() {
 
     return (
         <>
-            <section className="bg-accent-foreground dark:bg-card rounded-lg border p-4 sm:p-5">
+            <section
+                id="phone-verification"
+                tabIndex={-1}
+                className="bg-accent-foreground dark:bg-card rounded-lg border p-4 outline-none focus:ring-2 focus:ring-accent sm:p-5"
+            >
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-1 dark:gap-3">
                         <div className="dark:bg-muted flex size-14 items-center justify-center rounded-md">
@@ -95,10 +99,8 @@ export default function PhoneVerificationCard() {
                             variant={isVerified ? "success" : "destructive"}
                             className="h-6 rounded-sm bg-green-200 text-green-600 dark:bg-green-300 dark:text-green-800"
                         >
-                            <>
-                                <CheckCircle2 className="mr-1 size-3" />
-                                {<span>Verified</span>}
-                            </>
+                            <CheckCircle2 className="mr-1 size-3" />
+                            <span>{isVerified ? "Verified" : "Not available"}</span>
                         </Badge>
                     )}
                 </div>

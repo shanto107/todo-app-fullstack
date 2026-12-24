@@ -67,7 +67,11 @@ export default function PhoneVerificationForm({
 
             {step === "send" ? (
                 <div className="space-y-3">
-                    <p className={"text-muted-foreground tracking-wide capitalize"}>
+                    <p
+                        className={
+                            "text-muted-foreground tracking-wide capitalize"
+                        }
+                    >
                         6-digit Otp will be sent to your phone number.
                     </p>
 
@@ -141,7 +145,7 @@ export default function PhoneVerificationForm({
                                 type="button"
                                 variant="link"
                                 size="sm"
-                                className="text-accent/80 h-auto p-0"
+                                className="text-accent/80 dark:text-chart-3 h-auto p-0"
                                 disabled={
                                     sendMutation.isPending ||
                                     countdown.remainingSeconds > 0

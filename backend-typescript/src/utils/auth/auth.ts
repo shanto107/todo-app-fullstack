@@ -223,6 +223,31 @@ export const auth = betterAuth({
 
     databaseHooks: {
         user: {
+            update: {
+                before: (updatedUser, context) => {
+                    const phoneWasIncluded = Object.hasOwn(
+                        updatedUser,
+                        "mobileNumber",
+                    );
+                    const currentMobileNumber: unknown =
+                        context?.context.session?.user.mobileNumber;
+
+                    if (
+                        !phoneWasIncluded ||
+                        updatedUser.mobileNumber === currentMobileNumber
+                    ) {
+                        return Promise.resolve(undefined);
+                    }
+
+                    return Promise.resolve({
+                        data: {
+                            ...updatedUser,
+                            mobileNumberVerified: false,
+                            twoFactorEnabled: false,
+                        },
+                    });
+                },
+            },
             create: {
                 before: (user) => {
                     if (user.image) {

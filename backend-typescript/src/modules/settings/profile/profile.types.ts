@@ -9,6 +9,7 @@ export type UpdateProfileBody = z.infer<typeof updateProfileSchema>;
 export type UpdateProfilePayload = Omit<UpdateProfileBody, "dateOfBirth"> & {
     dateOfBirth?: Date | null;
     mobileNumberVerified?: boolean;
+    twoFactorEnabled?: boolean;
 };
 
 export type GetProfileRequest = TypedRequest<Record<string, never>>;
