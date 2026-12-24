@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
-export function useOtpCountdown() {
-    const [remainingSeconds, setRemainingSeconds] = useState(0);
+export function useOtpCountdown(initialSeconds = 0) {
+    const [remainingSeconds, setRemainingSeconds] = useState(() =>
+        Math.max(0, Math.ceil(initialSeconds)),
+    );
 
     useEffect(() => {
         if (remainingSeconds <= 0) return;

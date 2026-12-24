@@ -18,6 +18,7 @@ import ProfilePage from "@/features/settings/pages/profile-page";
 import SecurityPage from "@/features/settings/pages/security-page";
 import OrganizationPage from "@/features/settings/pages/organization-page";
 import PreferencesPage from "@/features/settings/pages/preferences-page";
+import TwoFactorPage from "@/features/settings/pages/two-factor-page";
 
 export default function AppRouter() {
     return (
@@ -40,6 +41,8 @@ export default function AppRouter() {
                         path="reset-password"
                         element={<ResetPasswordPage />}
                     />
+
+                    <Route path="two-factor" element={<TwoFactorPage />} />
 
                     <Route element={<ProtectedRoute />}>
                         <Route path="settings" element={<SettingsLayout />}>

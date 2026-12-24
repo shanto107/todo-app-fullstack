@@ -55,3 +55,60 @@ export async function revokeAllSessions() {
         throw new Error(error.message ?? "Unable to revoke all sessions.");
     }
 }
+
+export async function enableTwoFactor(password: string) {
+    const { data, error } = await authClient.twoFactor.enable({
+        password,
+        method: "otp",
+    });
+
+    if (error) {
+        throw new Error(
+            error.message ?? "Unable to activate two factor authentication.",
+        );
+    }
+    return data;
+}
+
+export async function disableTwoFactor(password: string) {
+    const { data, error } = await authClient.twoFactor.disable({
+        password,
+    });
+
+    if (error) {
+        throw new Error(
+            error.message ?? "Unable to deactivate two factor authentication.",
+        );
+    }
+    return data;
+}
+
+export async function sendTwoFactorOtp() {
+    const { data, error } = await authClient.twoFactor.sendOtp();
+
+    if (error) {
+        throw new Error(
+            error.message ?? "Unable to send two factor authentication OTP.",
+        );
+    }
+
+    return data;
+}
+
+export async function verifyTwoFactorOtp(
+    code: string,
+    trustDevice: boolean = false,
+) {
+    const { data, error } = await authClient.twoFactor.verifyOtp({
+        code,
+        trustDevice,
+    });
+
+    if (error) {
+        throw new Error(
+            error.message ?? "Unable to veriry two factor authentication OTP.",
+        );
+    }
+
+    return data;
+}

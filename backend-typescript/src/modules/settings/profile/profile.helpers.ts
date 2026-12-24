@@ -39,6 +39,9 @@ export function buildProfileUpdatePayload(
                 : null,
         }),
 
-        ...(mobileNumberChanged && { mobileNumberVerified: false }),
+        ...(mobileNumberChanged && {
+            mobileNumberVerified: false,
+            twoFactorEnabled: false,
+        }),
     };
 }

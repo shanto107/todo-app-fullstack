@@ -35,5 +35,13 @@ export const verifyOtpSchema = z.object({
         .regex(/^\d{6}$/, "Verification code must contain only digits."),
 });
 
+export const twoFactorOtpSchema = z.object({
+    code: z.string().regex(/^\d{6}$/, "Enter the complete 6-digit code."),
+});
+
+export const passwordSchema = z.object({
+    password: z.string().min(1, "Password is required."),
+});
+
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;
