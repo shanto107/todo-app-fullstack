@@ -21,6 +21,6 @@
         "drizzle.config.ts",
         "vitest.integration.config.ts",
         "vitest.unit.config.ts"
-    ],
+, "src/modules/authorization/better-auth-admin-access.ts"    ],
     "exclude": ["node_modules", "dist"]
 }

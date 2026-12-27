@@ -5,6 +5,7 @@ import {
     foreignKey,
     index,
     pgTable,
+    primaryKey,
     text,
     timestamp,
     uniqueIndex,
@@ -149,7 +150,6 @@ export const officeMemberships = pgTable(
             .references(() => user.id, { onDelete: "restrict" }),
         role: uuid("role_id")
             .notNull()
-            .default("member")
             .references(() => officeRoles.id, {
                 onDelete: "restrict",
             }),
@@ -180,3 +180,41 @@ export const officeMemberships = pgTable(
 
 export type OfficeMembership = typeof officeMemberships.$inferSelect;
 export type NewOfficeMembership = typeof officeMemberships.$inferInsert;
+
+export const officePermissions = pgTable("office_permissions", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    key: varchar("key", { length: 100 }).notNull().unique(),
+    description: text("description").notNull(),
+    createdAt: timestamp("created_at", {
+        mode: "date",
+        withTimezone: true,
+    })
+        .notNull()
+        .defaultNow(),
+});
+
+export type OfficePermission = typeof officePermissions.$inferSelect;
+export type NewOfficePermission = typeof officePermissions.$inferInsert;
+
+export const officeRolePermissions = pgTable(
+    "office_role_permissions",
+    {
+        roleId: uuid("role_id")
+            .notNull()
+            .references(() => officeRoles.id, { onDelete: "cascade" }),
+        permissionId: uuid("permission_id")
+            .notNull()
+            .references(() => officePermissions.id, { onDelete: "cascade" }),
+        createdAt: timestamp("created_at", {
+            mode: "date",
+            withTimezone: true,
+        })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+        primaryKey({
+            columns: [table.roleId, table.permissionId],
+        }),
+    ],
+);

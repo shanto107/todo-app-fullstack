@@ -10,7 +10,13 @@ import {
     user,
 } from "./auth-schema.js";
 import { designations } from "./designations.js";
-import { officeMemberships, offices } from "./office-schema.js";
+import {
+    officeMemberships,
+    officePermissions,
+    officeRolePermissions,
+    officeRoles,
+    offices,
+} from "./office-schema.js";
 
 export const userRelations = relations(user, ({ many, one }) => ({
     sessions: many(session),
@@ -104,6 +110,33 @@ export const officeMembershipRelations = relations(
         user: one(user, {
             fields: [officeMemberships.userId],
             references: [user.id],
+        }),
+    }),
+);
+
+export const officeRoleRelations = relations(officeRoles, ({ many }) => ({
+    memberships: many(officeMemberships),
+    rolePermissions: many(officeRolePermissions),
+}));
+
+export const officePermissionRelations = relations(
+    officePermissions,
+    ({ many }) => ({
+        rolePermissions: many(officeRolePermissions),
+    }),
+);
+
+export const officeRolePermissionRelations = relations(
+    officeRolePermissions,
+    ({ one }) => ({
+        role: one(officeRoles, {
+            fields: [officeRolePermissions.roleId],
+            references: [officeRoles.id],
+        }),
+
+        permission: one(officePermissions, {
+            fields: [officeRolePermissions.permissionId],
+            references: [officePermissions.id],
         }),
     }),
 );

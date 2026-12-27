@@ -2,6 +2,7 @@ import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import {
+    admin,
     organization,
     twoFactor,
     type UserWithTwoFactor,
@@ -11,6 +12,11 @@ import { eq } from "drizzle-orm";
 import config from "#src/config.js";
 import { db } from "#src/db/index.js";
 import { user } from "#src/db/schema/auth-schema.js";
+import {
+    adminAccessControl,
+    organizationAdminRole,
+    regularUserRole,
+} from "#src/modules/authorization/better-auth-admin-access.js";
 
 import { smsProvider } from "../sms/mock-sms-provider.js";
 
@@ -69,6 +75,15 @@ export const auth = betterAuth({
         requireEmailVerification: true,
         resetPasswordTokenExpiresIn: 60 * 15,
         revokeSessionsOnPasswordReset: true,
+        customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
+            ...coreFields,
+            role: "user",
+            banned: false,
+            banReason: null,
+            banExpires: null,
+            ...additionalFields,
+            id,
+        }),
         onExistingUserSignUp: ({ user }, request) => {
             const requestUrl = request ? new URL(request.url) : null;
             const signupAttempt = {
@@ -132,6 +147,16 @@ export const auth = betterAuth({
     },
 
     plugins: [
+        admin({
+            ac: adminAccessControl,
+            roles: {
+                organization_admin: organizationAdminRole,
+                user: regularUserRole,
+            },
+            defaultRole: "user",
+            adminRoles: ["organization_admin"],
+            impersonationSessionDuration: 10 * 60,
+        }),
         organization({
             allowUserToCreateOrganization: false,
         }),

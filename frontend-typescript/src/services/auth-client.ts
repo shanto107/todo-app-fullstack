@@ -1,14 +1,28 @@
 import {
+    adminClient,
     inferAdditionalFields,
     twoFactorClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+
+import {
+    adminAccessControl,
+    organizationAdminRole,
+    regularUserRole,
+} from "@/lib/better-auth/admin-access";
 
 export const authClient = createAuthClient({
     fetchOptions: {
         credentials: "include",
     },
     plugins: [
+        adminClient({
+            ac: adminAccessControl,
+            roles: {
+                organization_admin: organizationAdminRole,
+                user: regularUserRole,
+            },
+        }),
         inferAdditionalFields({
             user: {
                 employeeId: { type: "string" },
