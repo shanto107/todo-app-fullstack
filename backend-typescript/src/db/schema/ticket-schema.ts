@@ -1,4 +1,5 @@
 import {
+    boolean,
     index,
     pgEnum,
     pgTable,
@@ -10,8 +11,7 @@ import {
 import { uuidv7 } from "uuidv7";
 
 import { user } from "./auth-schema.js";
-import { offices } from "./offices.js";
-import { ticketCategories } from "./ticket-categories.js";
+import { offices } from "./office-schema.js";
 
 export const ticketPriorityEnum = pgEnum("ticket_priority", [
     "low",
@@ -27,6 +27,25 @@ export const ticketStatusEnum = pgEnum("ticket_status", [
     "closed",
     "cancelled",
 ]);
+
+export const ticketCategories = pgTable("ticket_categories", {
+    id: uuid("id")
+        .primaryKey()
+        .$defaultFn(() => uuidv7()),
+    code: varchar("code", { length: 50 }).notNull().unique(),
+    name: varchar("name", { length: 150 }).notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+        .notNull()
+        .defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
+});
+
+export type TicketCategory = typeof ticketCategories.$inferSelect;
+export type NewTicketCategory = typeof ticketCategories.$inferInsert;
 
 export const tickets = pgTable(
     "tickets",

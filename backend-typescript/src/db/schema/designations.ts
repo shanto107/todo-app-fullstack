@@ -1,7 +1,4 @@
-import { relations } from "drizzle-orm";
 import { pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
-
-import { user } from "./auth-schema.js";
 
 export const designations = pgTable("designations", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -13,7 +10,3 @@ export const designations = pgTable("designations", {
         .$onUpdate(() => new Date())
         .notNull(),
 });
-
-export const designationRelations = relations(designations, ({ many }) => ({
-    users: many(user),
-}));

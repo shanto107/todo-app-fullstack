@@ -1,4 +1,3 @@
-import { relations } from "drizzle-orm";
 import {
     boolean,
     date,
@@ -58,7 +57,6 @@ export const session = pgTable(
     },
     (table) => [index("session_userId_idx").on(table.userId)],
 );
-
 export const account = pgTable(
     "account",
     {
@@ -173,63 +171,3 @@ export const twoFactor = pgTable(
         index("twoFactor_userId_idx").on(table.userId),
     ],
 );
-
-export const userRelations = relations(user, ({ many, one }) => ({
-    sessions: many(session),
-    accounts: many(account),
-    members: many(member),
-    invitations: many(invitation),
-    twoFactors: many(twoFactor),
-    designation: one(designations, {
-        fields: [user.designationId],
-        references: [designations.id],
-    }),
-}));
-
-export const sessionRelations = relations(session, ({ one }) => ({
-    user: one(user, {
-        fields: [session.userId],
-        references: [user.id],
-    }),
-}));
-
-export const accountRelations = relations(account, ({ one }) => ({
-    user: one(user, {
-        fields: [account.userId],
-        references: [user.id],
-    }),
-}));
-
-export const organizationRelations = relations(organization, ({ many }) => ({
-    members: many(member),
-    invitations: many(invitation),
-}));
-
-export const memberRelations = relations(member, ({ one }) => ({
-    organization: one(organization, {
-        fields: [member.organizationId],
-        references: [organization.id],
-    }),
-    user: one(user, {
-        fields: [member.userId],
-        references: [user.id],
-    }),
-}));
-
-export const invitationRelations = relations(invitation, ({ one }) => ({
-    organization: one(organization, {
-        fields: [invitation.organizationId],
-        references: [organization.id],
-    }),
-    user: one(user, {
-        fields: [invitation.inviterId],
-        references: [user.id],
-    }),
-}));
-
-export const twoFactorRelations = relations(twoFactor, ({ one }) => ({
-    user: one(user, {
-        fields: [twoFactor.userId],
-        references: [user.id],
-    }),
-}));

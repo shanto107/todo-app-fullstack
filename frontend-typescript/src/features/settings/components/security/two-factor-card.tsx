@@ -97,7 +97,7 @@ export default function TwoFactorCard() {
                             <Button
                                 variant="link"
                                 size="sm"
-                                className="h-auto p-0"
+                                className="h-auto p-0 dark:text-chart-3"
                                 onClick={() => void refetchPhoneStatus()}
                             >
                                 Retry phone check
