@@ -1,3 +1,4 @@
+export * from "./audit-logs.js";
 export * from "./auth-schema.js";
 export * from "./designations.js";
 export * from "./office-schema.js";

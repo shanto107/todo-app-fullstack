@@ -191,41 +191,61 @@ export const auth = betterAuth({
 
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
-            if (ctx.path !== "/two-factor/enable") {
-                return;
-            }
-
-            const body: unknown = ctx.body;
-
-            if (
-                typeof body !== "object" ||
-                body === null ||
-                !("method" in body) ||
-                body.method !== "otp"
-            ) {
-                return;
-            }
-
             const session = await getSessionFromCtx(ctx);
             if (!session) {
                 throw new APIError("UNAUTHORIZED", {
-                    message: "Please sign-in first to enable this feature.",
+                    message: "Please sign in first.",
                 });
             }
 
-            const [currentUser] = await db
-                .select({
-                    mobileNumberVerified: user.mobileNumberVerified,
-                })
-                .from(user)
-                .where(eq(user.id, session.user.id))
-                .limit(1);
+            switch (ctx.path) {
+                case "/admin/set-role": {
+                    const body: unknown = ctx.body;
+                    const targetUserId =
+                        typeof body === "object" &&
+                        body !== null &&
+                        "userId" in body
+                            ? body.userId
+                            : undefined;
 
-            if (currentUser?.mobileNumberVerified !== true) {
-                throw new APIError("FORBIDDEN", {
-                    message:
-                        "Verify your mobile number before enabling SMS-based two-factor authentication.",
-                });
+                    if (targetUserId === session.user.id) {
+                        throw new APIError("FORBIDDEN", {
+                            message: "You cannot change your own global role.",
+                        });
+                    }
+                    return;
+                }
+
+                case "/two-factor/enable": {
+                    const body: unknown = ctx.body;
+                    const method =
+                        typeof body === "object" &&
+                        body !== null &&
+                        "method" in body
+                            ? body.method
+                            : undefined;
+
+                    if (method !== "otp") return;
+
+                    const [currentUser] = await db
+                        .select({
+                            mobileNumberVerified: user.mobileNumberVerified,
+                        })
+                        .from(user)
+                        .where(eq(user.id, session.user.id))
+                        .limit(1);
+
+                    if (currentUser?.mobileNumberVerified !== true) {
+                        throw new APIError("FORBIDDEN", {
+                            message:
+                                "Verify your mobile number before enabling SMS-based two-factor authentication.",
+                        });
+                    }
+                    return;
+                }
+
+                default:
+                    return;
             }
         }),
         after: createAuthMiddleware(async (ctx) => {

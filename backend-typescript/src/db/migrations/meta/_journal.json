@@ -43,6 +43,13 @@
       "when": 1798394147689,
       "tag": "0005_stiff_eternals",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798571485327,
+      "tag": "0006_red_boom_boom",
+      "breakpoints": true
     }
   ]
 }
