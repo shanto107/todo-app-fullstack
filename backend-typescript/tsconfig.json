@@ -4,7 +4,7 @@
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
         "strict": true,
-        "esModuleInterop": true,
+        // "esModuleInterop": true,
         "skipLibCheck": true,
         "noUncheckedIndexedAccess": true,
         "allowUnreachableCode": false,

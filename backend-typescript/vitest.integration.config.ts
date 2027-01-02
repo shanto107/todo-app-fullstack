@@ -10,6 +10,7 @@ export default defineConfig({
         sequence: {
             concurrent: false,
         },
+        globalSetup: ["./tests/setup/integration-global-setup.ts"],
         setupFiles: "./tests/setup/integration-setup.ts",
         coverage: {
             provider: "v8",

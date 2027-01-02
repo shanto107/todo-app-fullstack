@@ -149,7 +149,6 @@ export const officeMemberships = pgTable(
             .references(() => user.id, { onDelete: "restrict" }),
         role: uuid("role_id")
             .notNull()
-            .default("member")
             .references(() => officeRoles.id, {
                 onDelete: "restrict",
             }),
